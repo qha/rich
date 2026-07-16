@@ -2,7 +2,7 @@
 import time
 from typing import Optional
 
-# import pytest
+import pytest
 from rich.console import Console
 from rich.live import Live
 from rich.text import Text
@@ -182,3 +182,18 @@ def test_live_empty() -> None:
     result = console.end_capture()
     assert "\n" not in result
     assert result == "\x1b[?25l\r\x1b[2K\x1b[?25h\r"
+
+
+@pytest.mark.parametrize("force_terminal", [None, False, True])
+def test_live_termination(force_terminal: Optional[bool]) -> None:
+    """Output of a Live with just letters should end with newline.
+
+    For all allowed values of force_terminal.
+    """
+    console = create_capture_console(force_terminal=force_terminal)
+    console.begin_capture()
+    live = Live("text", console=console, transient=False)
+    live.start()
+    live.stop()
+    output = console.end_capture()
+    assert output.removeprefix("\x1b[?25l").removesuffix("\x1b[?25h") == "text\n"
